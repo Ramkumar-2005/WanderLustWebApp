@@ -1,0 +1,104 @@
+<% layout("/layouts/boilerplate") %>
+<div class="row">
+    <div class="col-8 offset-2">
+         <h3>Edit your  Listing</h3>
+   <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
+        <br/> <br/>
+        <div>
+            <label for="title" class="form-label">Title</label>
+            <input name="listing[title]" value="<%= listing.title %>" type="text" class="form-control" required >
+            <div class="invalid-feedback">Titile look good!</div>
+        </div>
+        <div >
+            <label for="description" class="form-label">Description</label>
+            <textarea name="listing[description]" class="form-control" required ><%= listing.description %> </textarea>
+            <div class="invalid-feedback">Please enter a short description</div>
+        </div>
+          <div class="mb-3 row-cols-lg-4">
+            <P><b>Original Listing Image</b> </P>
+            <img src="<%= originalImageUrl%>"/>
+         </div>
+        <div>
+            <label for="image" class="form-label">Upload New Image</label>
+            <input name="listing[image]" 
+             type="file" class="form-control"  >
+            <div class="invalid-feedback">Please enter valid link for image</div>
+         </div>
+     <div class="row">
+            <div class="mb-3 col-md-6">
+                <label for="price" class="form-label">Price</label>
+                <input name="listing[price]" 
+                value="<%= listing.price%>" type="number" 
+                class="form-control" required >
+                <div class="invalid-feedback">Price should be valid</div>
+             </div>
+    
+              <div class="mb-3 col-md-6">
+                    <label for="categoryInput" class="form-label">Category</label>
+   
+                         <input
+                        name="listing[category]"
+                        placeholder="Where is location"
+                        type="text"
+                        class="form-control"
+                        id="categoryInput"
+                        list="categoryOptions"
+                         />
+<datalist id="categoryOptions">
+    <option value="Trending">
+    <option value="Rooms">
+    <option value="Iconic Cities">
+    <option value="Mountains">
+    <option value="Amazing Pools">
+    <option value="Camping">
+    <option value="Farms">
+    <option value="Arctic">
+    <option value="Domes">
+    <option value="Boats">
+  </datalist>
+
+                    <div class="invalid-feedback">Category name should be valid</div>
+                      </div>
+
+                      
+                  </div>
+
+         <div class="row">
+          <div class="mb-3 col-md-6">
+            <label for="location" class="form-label">Location</label>
+            <input name="listing[location]" 
+            value="<%= listing.location %>"
+            type="text"
+            class="form-control" required >
+            <div class="invalid-feedback">Location should be valid</div>
+         </div>
+          <div class="mb-3 col-md-6">
+                <label for="country" class="form-label">Country</label>
+                <input name="listing[country]"
+                value="<%= listing.country %>" type="text" 
+                class="form-control" required >
+                <div class="invalid-feedback">Country name should be valid</div>
+              </div>
+         </div>
+         <br/> <br/>
+        <button class="btn btn-dark edit-btn mt-3"> Edit</button>
+        <br/> <br/>
+    </form>
+  </div>
+</div>
+
+
+
+
+       
+             
+                 
+                  
+                    
+               
+                 
+                
+                  
+                    
+                
+                   

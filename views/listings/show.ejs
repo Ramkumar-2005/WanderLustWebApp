@@ -1,0 +1,205 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="row mt-3">
+    <div class="col-8 offset-3">
+        <h3><b><%= listing.title %></b></h3>
+    </div>
+
+    <div class="card col-6 offset-3 listing-card">
+        <img 
+            src="<%= listing.image.url %>" 
+            class="card-img-top show-image" 
+            alt="listing_image"
+        />
+
+        <div class="card-body">
+
+            <!-- SAFE OWNER -->
+            <p class="card-text">
+                <i>
+                    <b>Owned by:</b>
+                    <%= listing.owner && listing.owner.username ? listing.owner.username : "Unknown" %>
+                </i>
+            </p>
+
+            <p class="card-text"><%= listing.description %></p>
+
+            <p class="card-text">
+                &#8377; <%= listing.price.toLocaleString("en-IN") %> / night
+            </p>
+
+            <p class="card-text"><%= listing.location %></p>
+            <p class="card-text"><%= listing.country %></p>
+
+            <p class="card-text">
+                <b>Category:</b>
+                <span
+                    class="category-chip"
+                    onclick="filterByCategory('<%= listing.category %>')"
+                    title="Show all in this category"
+                >
+                    <%= listing.category %>
+                </span>
+            </p>
+
+        </div>
+    </div>
+
+    <br />
+
+    <!-- OWNER BUTTONS SAFE -->
+    <% if (currUser && listing.owner && currUser._id.toString() === listing.owner._id.toString()) { %>
+
+        <div class="btns">
+
+            <a 
+                href="/listings/<%= listing._id %>/edit" 
+                class="btn btn-dark col-2 offset-3 edit-btn"
+            >
+                Edit
+            </a>
+
+            <br /><br />
+
+            <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+                <button class="btn btn-dark col-2 offset-3">
+                    Delete
+                </button>
+            </form>
+
+        </div>
+
+    <% } %>
+
+    <!-- REVIEW SECTION -->
+    <div class="col-8 offset-3 mb-3">
+
+        <% if (currUser) { %>
+
+            <hr/>
+            <h4>Leave a Review</h4>
+
+            <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation">
+
+                <div class="mb-3 mt-3">
+                    <label for="rating">Rating</label>
+
+                    <fieldset class="starability-slot">
+                        <input type="radio" name="review[rating]" value="1" checked />
+                        <input type="radio" name="review[rating]" value="2" />
+                        <input type="radio" name="review[rating]" value="3" />
+                        <input type="radio" name="review[rating]" value="4" />
+                        <input type="radio" name="review[rating]" value="5" />
+                    </fieldset>
+                </div>
+
+                <div class="mb-3 mt-3">
+                    <label for="comment" class="form-label">Comments</label>
+
+                    <textarea  
+                        name="review[comment]" 
+                        id="comment"
+                        cols="30" 
+                        rows="5" 
+                        class="form-control" 
+                        required
+                    ></textarea>
+
+                    <div class="invalid-feedback">
+                        Please add some comments for review
+                    </div>
+                </div>
+
+                <button class="btn btn-outline-dark mb-3 mt-3">
+                    Submit
+                </button>
+
+            </form>
+
+        <% } %>
+
+        <hr/>
+
+        <!-- ALL REVIEWS -->
+        <% if (listing.reviews && listing.reviews.length > 0) { %>
+
+            <div class="row">
+                <p><b>All Review</b></p>
+
+                <% for (let review of listing.reviews) { %>
+
+                    <div class="card col-5 ms-3 mb-3">
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                @<%= review.author && review.author.username ? review.author.username : "User" %>
+                            </h5>
+
+                            <p class="starability-result card-text" data-rating="<%= review.rating %>"></p>
+
+                            <p class="card-text">
+                                <%= review.comment %>
+                            </p>
+
+                        </div>
+
+                        <% if (currUser && review.author && currUser._id.toString() === review.author._id.toString()) { %>
+
+                            <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                                <button class="btn btn-sm btn-dark mb-2">
+                                    Delete
+                                </button>
+                            </form>
+
+                        <% } %>
+
+                    </div>
+
+                <% } %>
+
+            </div>
+
+        <% } %>
+
+    </div>
+
+    <!-- MAP -->
+    <div class="col-6 offset-3 mb-3">
+        <h3>Where you'll be</h3>
+        <div id="map"></div>
+    </div>
+
+</div>
+
+<script>
+let mapToken = "<%= process.env.MAP_TOKEN %>";
+mapboxgl.accessToken = mapToken;
+
+const map = new mapboxgl.Map({
+    container: 'map',
+    center: [-74.5, 40],
+    zoom: 9
+});
+</script>
+
+<style>
+.category-chip {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid #222;
+    border-radius: 999px;
+    cursor: pointer;
+    margin-left: .25rem;
+}
+.category-chip:hover { background:#f2f2f2; }
+</style>
+
+<script>
+function filterByCategory(category) {
+    const url = new URL("/listings", window.location.origin);
+    url.searchParams.set("category", category);
+    window.location.href = url.toString();
+}
+</script>
+
